@@ -709,7 +709,9 @@ own size.
 
 Pass `{ from, to, duration? }` to swipe between two viewport points, for
 example to reveal row actions or dismiss a sheet. It runs as a touch swipe on a
-device and a pointer drag elsewhere.
+device and a pointer drag elsewhere. With Electron
+[touchscreen emulation](/reference/electron#touchscreen) on, it sends a touch
+swipe instead of a mouse drag, pacing over `duration` (300 ms by default).
 
 - `from` and `to` take numbers or percentages in the same unit as
   [`tapAt`](#screen-tapat).
