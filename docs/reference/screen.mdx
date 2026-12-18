@@ -622,6 +622,9 @@ await screen.tapAt({ x: '50%', y: '50%' });
   the layout. For a point inside a node, `tap({ position })` reads the node's
   box for you.
 
+With [touchscreen emulation](/reference/electron#touchscreen) on in the Electron
+engine, this sends a touch tap.
+
 | Throws | When |
 | --- | --- |
 | `INVALID_ARGUMENT` | A negative or non-finite coordinate, or a string that is not a percentage from `'0%'` through `'100%'`. |
@@ -646,8 +649,13 @@ await screen.doubleTapAt({ x: 120, y: 240 }, { timeout: 1_000 });
 
 - Takes a `ScreenPoint` of numbers or percentages, in the same unit as
   [`tapAt`](#screen-tapat).
-- The page or device decides what receives the gesture. On web, this sends a primary-button double-click.
-- On a device, this sends two presses at the point, as `doubleTap()` does on a node. See [Known device limitations](/mobile#known-device-limitations) for their timing on iOS.
+- The page or device decides what receives the gesture. On web, this sends a
+  primary-button double-click. With Electron
+  [touchscreen emulation](/reference/electron#touchscreen) on, it sends two
+  touch taps.
+- On a device, this sends two presses at the point, as `doubleTap()` does on a
+  node. See [Known device limitations](/mobile#known-device-limitations) for
+  their timing on iOS.
 - Defaults to `config.actionTimeout`.
 
 | Throws | When |
@@ -1072,14 +1080,19 @@ await row.click({ modifiers: ['Shift'] });
 await screen.getByText('Shipping address').tap({ count: 3 });
 ```
 
-`click` is an alias of `tap`. The options are [`TapOptions`](#types):
+With touchscreen emulation on in Electron via
+[`electron({ touchscreen: true })`](/reference/electron#touchscreen), `tap`
+sends touch input and `click` sends a mouse click. Otherwise `click` is an
+alias of `tap`. The options are [`TapOptions`](#types):
 
 - `count`: how many taps in a row, a positive safe integer, default 1. In a
   browser the clicks arrive as one multi-click, so a triple click selects a
-  paragraph. On a device they are `count` presses at the `doubleTap` cadence.
-  `count: 2` is the same action as [`doubleTap()`](#doubletap). Three or more
-  need an engine that lists the `multiTap` action; the browser and mobile
-  engines both do.
+  paragraph. With Electron touchscreen emulation on, `tap({ count })` sends
+  touch taps one after another and doesn't select text, while `click({ count })`
+  keeps mouse multi-click behavior. On a device they are `count` presses at the
+  `doubleTap` cadence. `count: 2` is the same action as
+  [`doubleTap()`](#doubletap). Three or more need an engine that lists the
+  `multiTap` action; the browser and mobile engines both do.
 - `modifiers`: keys held while the pointer clicks: `Shift`, `Control`,
   `Alt`, `Meta`, or `ControlOrMeta` (Control on Windows and Linux, Meta on
   macOS). The browser engine holds them.
@@ -1109,8 +1122,10 @@ dblclick(options?: ClickOptions): Promise<void>;
 await screen.getByRole('cell', 'Q3 budget').doubleTap();
 ```
 
-`dblclick` is an alias of `doubleTap`. Takes `timeout` and `modifiers`, with the same rules and errors as
-[`tap`](#tap).
+With Electron [touchscreen emulation](/reference/electron#touchscreen) on,
+`doubleTap` sends two touch taps and `dblclick` sends a mouse double-click.
+Otherwise `dblclick` is an alias of `doubleTap`. Both take `timeout` and
+`modifiers`, with the same rules and errors as [`tap`](#tap).
 
 #### `secondaryTap`
 
