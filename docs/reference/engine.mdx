@@ -245,6 +245,7 @@ export interface EngineCall {
   readonly origin: 'test' | 'agent';
   readonly screenId?: string;
   readonly pointTarget?: NodeRef;
+  readonly onScreenRead?: (callback: () => void) => void;
 }
 
 export function isTimeoutReason(reason: unknown): boolean;
@@ -257,6 +258,7 @@ export function isTimeoutReason(reason: unknown): boolean;
 | `origin` | `'test'` for a test's own deterministic step, `'agent'` for the agent acting on a screen it observed. A deterministic step verifies its outcome with `expect`, so an engine may act as soon as the target holds still. An agent reads the screen right after acting, so an engine may wait for the transition to end first. |
 | `screenId` | The [screen](#screens) the call reads or acts on: an id `screens.list` gave, or `FIRST_SCREEN`. Omitted, the call goes to the focused screen. Only a handle that declares `screens` receives one. |
 | `pointTarget` | On a positioned locator action, the node used to compute the point passed to `performAt`. An engine that checks the screen again can refuse the action if the node moved. Omitted for screen coordinates. |
+| `onScreenRead` | Register a callback to run once `screen.tree()` or an uncropped viewport `screen.screenshot()` succeeds. A failed read, including a failed artifact write, never runs it. Internal observations and cropped screenshots omit this field. |
 
 ```ts
 const reason = call.signal.reason;
